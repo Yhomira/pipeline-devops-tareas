@@ -11,6 +11,7 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  packages: write
 
 jobs:
   build-test:
@@ -28,6 +29,16 @@ jobs:
         run: npm test
       - name: Construir imagen Docker
         run: docker build -t plantilla-devops-itla:${{ github.sha }} .
+      - name: Iniciar sesión en ghcr.io
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+      - name: Publicar imagen en ghcr.io
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        run: |
+          docker tag plantilla-devops-itla:${{ github.sha }} ghcr.io/yhomira/pipeline-devops-tareas:latest
+          docker tag plantilla-devops-itla:${{ github.sha }} ghcr.io/yhomira/pipeline-devops-tareas:${{ github.sha }}
+          docker push ghcr.io/yhomira/pipeline-devops-tareas:latest
+          docker push ghcr.io/yhomira/pipeline-devops-tareas:${{ github.sha }}
 
   deploy-pages:
     name: Despliegue a GitHub Pages
