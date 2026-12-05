@@ -1,6 +1,10 @@
-# Imagen de producción ligera
+# Imagen de producción
 FROM node:20-slim
 WORKDIR /app
+# Herramientas para compilar better-sqlite3 (módulo nativo)
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends python3 make g++ \
+  && rm -rf /var/lib/apt/lists/*
 COPY package.json ./
 RUN npm install --omit=dev
 COPY src ./src
