@@ -39,4 +39,25 @@ describe('API de tareas', () => {
     expect(r.body.tareas).toBe(1);
     expect(r.body.solicitudes).toBeGreaterThanOrEqual(2);
   });
+
+  test('DELETE /api/tareas/:id elimina la tarea', async () => {
+    await request(app).post('/api/tareas').send({ titulo: 'Borrar' });
+    const r = await request(app).delete('/api/tareas/1');
+    expect(r.status).toBe(204);
+    const lista = await request(app).get('/api/tareas');
+    expect(lista.body).toHaveLength(0);
+  });
+
+  test('DELETE de una tarea inexistente devuelve 404', async () => {
+    const r = await request(app).delete('/api/tareas/99');
+    expect(r.status).toBe(404);
+  });
+
+  test('los ids no se repiten después de borrar', async () => {
+    await request(app).post('/api/tareas').send({ titulo: 'A' });
+    await request(app).post('/api/tareas').send({ titulo: 'B' });
+    await request(app).delete('/api/tareas/1');
+    const r = await request(app).post('/api/tareas').send({ titulo: 'C' });
+    expect(r.body.id).toBe(3);
+  });
 });
