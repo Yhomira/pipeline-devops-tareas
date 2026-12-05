@@ -60,4 +60,13 @@ describe('API de tareas', () => {
     const r = await request(app).post('/api/tareas').send({ titulo: 'C' });
     expect(r.body.id).toBe(3);
   });
+
+  test('GET /metrics/prometheus devuelve texto con las métricas', async () => {
+    await request(app).post('/api/tareas').send({ titulo: 'Medir' });
+    const r = await request(app).get('/metrics/prometheus');
+    expect(r.status).toBe(200);
+    expect(r.type).toBe('text/plain');
+    expect(r.text).toContain('app_tareas 1');
+    expect(r.text).toContain('app_errores_total 0');
+  });
 });

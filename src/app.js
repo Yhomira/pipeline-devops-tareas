@@ -40,6 +40,19 @@ function createApp() {
     segundosActivo: Math.round((Date.now() - metricas.inicio) / 1000)
   }));
 
+  // Mismas métricas en formato de texto que Prometheus puede leer.
+  app.get('/metrics/prometheus', (req, res) => {
+    const n = db.prepare('SELECT COUNT(*) AS n FROM tareas').get().n;
+    res.type('text/plain').send(
+      '# TYPE app_solicitudes_total counter\n' +
+      `app_solicitudes_total ${metricas.solicitudes}\n` +
+      '# TYPE app_errores_total counter\n' +
+      `app_errores_total ${metricas.errores}\n` +
+      '# TYPE app_tareas gauge\n' +
+      `app_tareas ${n}\n`
+    );
+  });
+
   app.get('/api/tareas', (req, res) => {
     const filas = db.prepare('SELECT * FROM tareas ORDER BY id').all();
     res.json(filas.map(aTarea));
