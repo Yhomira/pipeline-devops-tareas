@@ -1,0 +1,12 @@
+groups:
+  - name: tareas-app
+    rules:
+      - alert: AppCaida
+        expr: up{job="tareas-app"} == 0
+        for: 15s
+        labels:
+          severity: critical
+        annotations:
+          summary: "La aplicación de tareas no responde"
+          description: "Prometheus no puede leer las métricas de la app desde hace más de 15 segundos."
+          
