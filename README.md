@@ -1,56 +1,83 @@
-# Plantilla DevOps — Electiva 1 (ITLA 2026-C-3)
+# Pipeline DevOps: Lista de Tareas
 
-Aplicación web mínima (lista de tareas) con todo lo necesario para practicar un pipeline **CI/CD** sin cuentas pagas ni Azure:
+Proyecto final de Electiva 1: Introducción a DevOps (ITLA).
 
-| Pieza | Archivo | Para qué sirve |
-|---|---|---|
-| App Node.js/Express | `src/app.js`, `src/server.js` | API de tareas + `/health` y `/metrics` |
-| Frontend estático | `public/index.html` | Se publica en GitHub Pages |
-| Pruebas automatizadas | `tests/app.test.js` | Jest + Supertest con cobertura |
-| Contenedor | `Dockerfile` | Imagen de producción con *healthcheck* |
-| Pipeline | `.github/workflows/ci.yml` | Lint → pruebas → build Docker → deploy a Pages |
+**Integrante:** Yhomira De la Rosa (20241826@itla.edu.do)
 
-## Requisitos (gratis)
-- Cuenta de **GitHub** (usa un repositorio **público**: GitHub Actions es gratuito).
-- **Git** y **Node.js 20+**. Opcional para probar el contenedor en tu PC: **Docker Desktop**.
+## Descripción
 
-## Ejecutar en tu computadora
-```bash
-npm install
-npm test          # pruebas + cobertura
-npm start         # http://localhost:3000
+Aplicación web de lista de tareas con un pipeline DevOps completo: control de versiones, integración continua, pruebas automatizadas, análisis estático, contenedores, publicación de imágenes y monitoreo con alertas.
+
+## Enlaces
+
+- Repositorio: https://github.com/Yhomira/pipeline-devops-tareas
+- Frontend en GitHub Pages: https://yhomira.github.io/pipeline-devops-tareas/
+- Imagen Docker: `ghcr.io/yhomira/pipeline-devops-tareas:latest`
+
+## Tecnologías
+
+| Área | Herramienta |
+|---|---|
+| Frontend | HTML, CSS y JavaScript |
+| Backend | Node.js y Express |
+| Base de datos | SQLite (better-sqlite3) |
+| Pruebas | Jest y Supertest |
+| Análisis estático | ESLint 9 |
+| CI/CD | GitHub Actions |
+| Contenedores | Docker y Docker Compose |
+| Registro de imágenes | GitHub Container Registry (ghcr.io) |
+| Monitoreo | Prometheus y Alertmanager |
+
+## Estructura del proyecto
+
 ```
-Endpoints: `GET /health`, `GET /metrics`, `GET/POST /api/tareas`, `PATCH /api/tareas/:id`.
+.github/workflows/ci.yml   Pipeline de CI/CD
+monitoring/                Configuración de Prometheus y Alertmanager
+public/                    Frontend
+src/app.js                 API y endpoints de salud y métricas
+src/server.js              Arranque del servidor
+tests/app.test.js          Pruebas automatizadas
+Dockerfile                 Imagen de la aplicación
+docker-compose.yml         App + Prometheus + Alertmanager
+eslint.config.js           Reglas de análisis estático
+jest.config.js             Umbral mínimo de cobertura
+```
+
+## Endpoints
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| GET | /health | Estado de la aplicación |
+| GET | /metrics | Métricas en JSON |
+| GET | /metrics/prometheus | Métricas en formato Prometheus |
+| GET | /api/tareas | Lista las tareas |
+| POST | /api/tareas | Crea una tarea (campo `titulo`) |
+| PATCH | /api/tareas/:id | Alterna completada |
+| DELETE | /api/tareas/:id | Elimina una tarea |
+
+## Cómo ejecutarlo
+
+```
+npm install
+npm test
+npm run lint
+npm start
+```
+
+La aplicación queda en http://localhost:3000. Para guardar las tareas en un archivo, define la variable `DB_PATH` (por ejemplo `tareas.db`) antes de `npm start`. Sin esa variable usa una base de datos en memoria.
 
 Con Docker:
-```bash
-docker build -t tareas-devops .
-docker run -p 3000:3000 tareas-devops
+
+```
+docker compose up -d --build
 ```
 
-## Subirlo a GitHub y activar el pipeline
-1. Crea un repositorio **público** vacío en GitHub (sin README).
-2. En la carpeta de la plantilla:
-   ```bash
-   git init
-   git add .
-   git commit -m "Plantilla inicial"
-   git branch -M main
-   git remote add origin https://github.com/TU_USUARIO/TU_REPO.git
-   git push -u origin main
-   ```
-3. En GitHub: **Settings → Pages → Source: GitHub Actions**.
-4. Abre la pestaña **Actions**: verás el workflow *CI/CD* ejecutándose. Cuando termine, la URL de tu página aparece en el job *Despliegue a GitHub Pages*.
+- Aplicación: http://localhost:3000
+- Prometheus: http://localhost:9090
+- Alertmanager: http://localhost:9093
 
-## Práctica 3 — qué debes agregar
-- Al menos **2 pruebas nuevas** (por ejemplo: borrar tareas, validar títulos largos).
-- Una funcionalidad nueva pequeña con su prueba (ej. `DELETE /api/tareas/:id`).
-- Provocar a propósito una prueba fallida, mostrar que el pipeline se pone en **rojo**, corregirla y mostrarlo en **verde**.
-- Completar este README con la explicación de cada etapa del pipeline.
+## Documentación
 
-## Proyecto Final — cómo extenderla
-- Persistencia con **SQLite** (o MongoDB) en lugar del arreglo en memoria.
-- Publicar la imagen en **GitHub Container Registry** (`ghcr.io`) desde el pipeline.
-- Análisis estático real (ESLint) y umbral de cobertura mínima.
-- Monitoreo: usar `/metrics` y los logs JSON; definir al menos una **alerta** (ej. errores > 0).
-- Documentar: guía de instalación, manual de operaciones y lecciones aprendidas.
+- [Guía de instalación](docs/INSTALACION.md)
+- [Documentación del pipeline](docs/PIPELINE.md)
+- [Manual de operaciones](docs/OPERACIONES.md)
